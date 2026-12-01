@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/Urbansson/advent-of-code/pkg/aoc"
 )
@@ -18,10 +19,10 @@ func main() {
 
 	max := []int{0, 0, 0}
 	for i := range max {
-		m := 0
+		m := math.MaxInt64
 		id := -1
 		for k, v := range counts {
-			if m < v {
+			if m > v {
 				m = v
 				id = k
 			}
