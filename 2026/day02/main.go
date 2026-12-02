@@ -19,14 +19,29 @@ var wm = map[rune]int{
 
 func main() {
 	data := aoc.ReadStdin()
-	d := 0
 	s := 'r'
-	for _, w := range data {
+
+	fmt.Println("part 1: ", run(s, data))
+
+	for i := 0; i < len(data); i++ {
+		// Find longest move
+		mi := findMove(s, data[i:]) + i
+		mc := string(data[mi])
+		// Splice action
+		data = data[:mi] + data[mi+1:]
+		data = data[:i] + string(mc) + data[i:]
+	}
+
+	fmt.Println("part 2: ", run(s, data))
+}
+
+func run(s rune, p string) int {
+	d := 0
+	for _, w := range p {
 		pi := wm[s]
 		ci := wm[w]
 		if pi > ci {
 			d += len(wm) - pi + ci
-
 		} else if pi < ci {
 			d += ci - pi
 		} else {
@@ -34,5 +49,28 @@ func main() {
 		}
 		s = w
 	}
-	fmt.Println("distance: ", d)
+	return d
+}
+
+// returns index of instruction to move
+func findMove(c rune, p string) int {
+	pd := 0
+	mi := 0
+	pi := wm[c]
+	for i, w := range p {
+		d := 0
+		ci := wm[w]
+		if pi > ci {
+			d = len(wm) - pi + ci
+		} else if pi < ci {
+			d = ci - pi
+		} else {
+			return i
+		}
+		if pd < d {
+			pd = d
+			mi = i
+		}
+	}
+	return mi
 }
