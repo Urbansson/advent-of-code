@@ -1,6 +1,9 @@
 package aoc
 
-import "fmt"
+import (
+	"fmt"
+	"sort"
+)
 
 type XY struct {
 	X int
@@ -13,6 +16,27 @@ func Offset(a, b XY) XY {
 	return XY{
 		X: a.X - b.X,
 		Y: a.Y - b.Y,
+	}
+}
+
+func (g Grid[T]) Walk(fn func(pos XY, value T) bool) {
+	positions := make([]XY, 0, len(g))
+
+	for pos := range g {
+		positions = append(positions, pos)
+	}
+
+	sort.Slice(positions, func(i, j int) bool {
+		if positions[i].Y != positions[j].Y {
+			return positions[i].Y < positions[j].Y
+		}
+		return positions[i].X < positions[j].X
+	})
+
+	for _, pos := range positions {
+		if !fn(pos, g[pos]) {
+			return
+		}
 	}
 }
 
